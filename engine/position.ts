@@ -6,15 +6,10 @@
  * known from Open Team Sheets, spreads are sampled). Each world becomes its own
  * Battle, snapshotted to JSON so it can be cloned cheaply for every simulation.
  */
-import {createRequire} from 'node:module';
-import path from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {Sim, PRNG} from './showdown.ts';
+import {sampleWorlds, type Evidence, type SampledWorlds} from './belief.ts';
 
-const require = createRequire(import.meta.url);
-const SHOWDOWN = process.env.SHOWDOWN_DIR ??
-	path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'showdown');
-export const Sim = require(path.join(SHOWDOWN, 'dist', 'sim'));
-export const {PRNG} = require(path.join(SHOWDOWN, 'dist', 'sim', 'prng'));
+export {Sim, PRNG};
 
 type Boosts = Partial<Record<'atk' | 'def' | 'spa' | 'spd' | 'spe' | 'accuracy' | 'evasion', number>>;
 
@@ -37,8 +32,8 @@ export interface PokemonState {
 }
 
 export interface SideState {
-	/** The 4 Pokémon brought to this game, as Showdown set objects. */
-	team: any[];
+	/** The 4 Pokémon brought to this game: Showdown set objects, or export/packed text. */
+	team: any[] | string;
 	/** Species in each active slot, left then right; null for an empty slot. */
 	active: (string | null)[];
 	/** State per Pokémon, keyed by species as written in its set. */
@@ -58,7 +53,17 @@ export interface World {
 export interface Position {
 	format: string;
 	us: SideState;
-	them: Omit<SideState, 'team'> & {worlds: World[]};
+	/**
+	 * Either explicit `worlds`, or `sets` (their team sheet: set objects or
+	 * export/packed text) from which worlds are sampled using `evidence`.
+	 * `revealed` lists species already seen; the rest of the 4 are guessed.
+	 */
+	them: Omit<SideState, 'team'> & {
+		worlds?: World[];
+		sets?: any[] | string;
+		revealed?: string[];
+		evidence?: Record<string, Evidence>;
+	};
 	field?: {
 		weather?: string;
 		weather_turns?: number;
@@ -71,7 +76,14 @@ export interface Position {
 
 const toID = (s: string) => ('' + s).toLowerCase().replace(/[^a-z0-9]+/g, '');
 
-function orderTeam(side: SideState | (Omit<SideState, 'team'> & {team: any[]})) {
+export function parseTeam(team: any[] | string): any[] {
+	if (typeof team !== 'string') return team;
+	const sets = team.includes('|') ? Sim.Teams.unpack(team) : Sim.Teams.import(team);
+	if (!sets?.length) throw new Error('could not parse team text');
+	return sets;
+}
+
+function orderTeam(side: {team: any[]; active: (string | null)[]}) {
 	const actives = side.active.filter((s): s is string => !!s).map(toID);
 	const key = (set: any) => toID(set.species || set.name);
 	const missing = actives.filter(a => !side.team.some(s => key(s) === a));
@@ -152,13 +164,27 @@ function applyField(battle: any, field: Position['field']) {
 	}
 }
 
-/** Builds one Battle per world, positioned at the start of a turn, and returns JSON snapshots. */
-export function buildWorlds(pos: Position): {snapshots: string[]; weights: number[]} {
+/**
+ * Builds one Battle per world, positioned at the start of a turn, and returns
+ * JSON snapshots. When worlds are sampled from a team sheet, `nWorlds` are drawn.
+ */
+export function buildWorlds(pos: Position, nWorlds = 4): {
+	snapshots: string[]; weights: number[]; belief?: SampledWorlds['summary'];
+} {
 	const snapshots: string[] = [];
 	const weights: number[] = [];
-	const usTeam = orderTeam(pos.us);
-	for (const world of pos.them.worlds) {
-		const themTeam = orderTeam({...pos.them, team: world.team});
+	const usTeam = orderTeam({team: parseTeam(pos.us.team), active: pos.us.active});
+	let worlds = pos.them.worlds;
+	let belief: SampledWorlds['summary'] | undefined;
+	if (!worlds) {
+		if (!pos.them.sets) throw new Error('position.them needs either worlds or sets');
+		const revealed = [...new Set([...(pos.them.revealed ?? []), ...pos.them.active.filter((a): a is string => !!a)])];
+		const sampled = sampleWorlds({sets: parseTeam(pos.them.sets), revealed, evidence: pos.them.evidence}, nWorlds);
+		worlds = sampled.worlds;
+		belief = sampled.summary;
+	}
+	for (const world of worlds) {
+		const themTeam = orderTeam({team: parseTeam(world.team), active: pos.them.active});
 		const battle = new Sim.Battle({formatid: pos.format, seed: '1,2,3,4'});
 		battle.setPlayer('p1', {name: 'us', team: usTeam});
 		battle.setPlayer('p2', {name: 'them', team: themTeam});
@@ -176,5 +202,5 @@ export function buildWorlds(pos: Position): {snapshots: string[]; weights: numbe
 		weights.push(world.weight ?? 1);
 	}
 	const total = weights.reduce((a, b) => a + b, 0);
-	return {snapshots, weights: weights.map(w => w / total)};
+	return {snapshots, weights: weights.map(w => w / total), belief};
 }

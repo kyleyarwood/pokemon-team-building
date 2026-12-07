@@ -13,16 +13,21 @@ parentPort!.on('message', (msg: any) => {
 			({snapshots, weights, ours, theirs} = msg);
 			parentPort!.postMessage({id: msg.id, ok: true});
 		} else if (msg.cmd === 'eval') {
+			// Sample s uses the world at the cumulative-weight point (s - 0.5) / samples,
+			// so worlds are covered in proportion to their weight.
+			const worldOf: number[] = [];
+			for (let s = 0; s < msg.samples; s++) {
+				let u = (s + 0.5) / msg.samples;
+				let w = 0;
+				while (w < weights.length - 1 && (u -= weights[w]) > 0) w++;
+				worldOf.push(w);
+			}
 			const values = (msg.cells as [number, number][]).map(([r, c]) => {
-				let total = 0;
-				for (const [w, snap] of snapshots.entries()) {
-					let sum = 0;
-					for (let s = 1; s <= msg.samples; s++) {
-						sum += simulateCell(snap, ours[r].choice, theirs[c].choice, s, msg.playoutTurns);
-					}
-					total += weights[w] * sum / msg.samples;
+				let sum = 0;
+				for (let s = 0; s < msg.samples; s++) {
+					sum += simulateCell(snapshots[worldOf[s]], ours[r].choice, theirs[c].choice, s + 1, msg.playoutTurns);
 				}
-				return total;
+				return sum / msg.samples;
 			});
 			parentPort!.postMessage({id: msg.id, values});
 		}

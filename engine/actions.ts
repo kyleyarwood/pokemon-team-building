@@ -2,7 +2,7 @@
  * Enumerates each side's legal joint actions for a turn and scores the result
  * of simulating one (our action, their action) pair.
  */
-import {Sim, PRNG} from './position.ts';
+import {Sim, PRNG} from './showdown.ts';
 import {playout} from './policy.ts';
 
 export interface JointAction {
@@ -58,7 +58,9 @@ function slotOptions(battle: any, side: any, slot: number): SlotOption[] {
 	if (!req.trapped && !req.maybeTrapped) {
 		for (const [pi, p] of side.pokemon.entries()) {
 			if (pi < side.active.length || p.fainted) continue;
-			options.push({choice: `switch ${pi + 1}`, label: `${name}: switch to ${p.species.name}`, switchTo: pi});
+			// Which of the opponent's unseen Pokémon sits here differs between worlds.
+			const target = p.set.unrevealed ? 'an unrevealed Pokémon' : p.species.name;
+			options.push({choice: `switch ${pi + 1}`, label: `${name}: switch to ${target}`, switchTo: pi});
 		}
 	}
 	return options;

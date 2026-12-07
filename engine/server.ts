@@ -1,13 +1,15 @@
 /**
  * Line-delimited JSON over stdin/stdout, one request per line, answered in order:
  *
- *   {"cmd": "setup", "position": {...}}
- *     -> {"ours": [JointAction], "theirs": [JointAction], "worlds": n, "threads": t}
+ *   {"cmd": "setup", "position": {...}, "samples": k}
+ *     -> {"ours": [JointAction], "theirs": [JointAction], "worlds": n, "threads": t, "belief": {...}}
  *   {"cmd": "eval", "cells": [[ourIdx, theirIdx], ...], "samples": k, "playout_turns": d}
  *     -> {"values": [number, ...]}
  *
- * Each value is the mean, weighted over worlds, of k seeded simulations: the
- * decided turn, then d more turns played by the rule-of-thumb policy. The same
+ * Each value is the mean of k seeded simulations, each in one of the worlds
+ * (guesses at the opponent's hidden builds; k worlds are sampled when the
+ * position gives a team sheet): the decided turn, then d more turns played by
+ * the rule-of-thumb policy. The same
  * seeds are used for every cell (common random numbers), so differences
  * between cells reflect the choices, not luck. Cells are spread over a pool of
  * worker threads (ENGINE_THREADS, default: one per CPU core).
@@ -42,11 +44,11 @@ function send(w: Worker, msg: object): Promise<any> {
 async function handle(req: any): Promise<unknown> {
 	switch (req.cmd) {
 	case 'setup': {
-		const {snapshots, weights} = buildWorlds(req.position as Position);
+		const {snapshots, weights, belief} = buildWorlds(req.position as Position, req.samples ?? 4);
 		const ours = enumerateActions(snapshots[0], 'p1');
 		const theirs = enumerateActions(snapshots[0], 'p2');
 		await Promise.all(workers.map(w => send(w, {cmd: 'setup', snapshots, weights, ours, theirs})));
-		return {ours, theirs, worlds: snapshots.length, threads: THREADS};
+		return {ours, theirs, worlds: snapshots.length, threads: THREADS, belief: belief ?? null};
 	}
 	case 'eval': {
 		const cells: [number, number][] = req.cells;

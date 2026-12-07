@@ -43,8 +43,9 @@ class Engine:
             raise RuntimeError(f"engine error: {reply['error']}")
         return reply
 
-    def setup(self, position: dict) -> dict:
-        return self._call({"cmd": "setup", "position": position})
+    def setup(self, position: dict, samples: int = 4) -> dict:
+        """Loads a position. With a team sheet, `samples` opponent worlds are drawn."""
+        return self._call({"cmd": "setup", "position": position, "samples": samples})
 
     def eval(self, cells: list[tuple[int, int]], samples: int, playout_turns: int = 0) -> list[float]:
         if not cells:
