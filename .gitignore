@@ -229,3 +229,8 @@ results/
 
 # Showdown login for live mode
 .showdown_credentials.json
+
+# Personal files: your team and saved battle positions
+my_team.txt
+opponent_team.txt
+positions/
