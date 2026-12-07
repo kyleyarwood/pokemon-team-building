@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local Pokémon Showdown checkout (set up by scripts/setup_showdown.sh)
+showdown/
+# Simulation outputs
+results/
