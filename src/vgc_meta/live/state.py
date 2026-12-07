@@ -129,6 +129,34 @@ def build_position(
     }
 
 
+def switch_in_factory(
+    battle: DoubleBattle, our_role: str, our_sheet_ids: list[str], their_sheet_ids: list[str], their_sets: dict[str, dict]
+):
+    """Builds Speed state for a Pokémon that switches in during a turn (no boosts yet)."""
+    our_speed = {}
+    for mon in battle.team.values():
+        key, _ = match_species(mon.species, our_sheet_ids)
+        if key and mon.stats.get("spe"):
+            our_speed[key] = (mon.stats["spe"], to_id(mon.item or ""), to_id(mon.ability or ""))
+
+    def make(position: str, details: str, hp_status: str) -> MonSpeedState | None:
+        species = details.split(",")[0]
+        paralyzed = hp_status.split(" ")[-1] == "par"
+        if position[:2] == our_role:
+            key, _ = match_species(species, our_sheet_ids)
+            if key not in our_speed:
+                return None
+            raw, item, ability = our_speed[key]
+            return MonSpeedState("us", key, 0, paralyzed, item, ability, raw)
+        key, _ = match_species(species, their_sheet_ids)
+        if key is None:
+            return None
+        sheet = their_sets.get(key, {})
+        return MonSpeedState("them", key, 0, paralyzed, to_id(sheet.get("item", "")), to_id(sheet.get("ability", "")))
+
+    return make
+
+
 def turn_start(
     battle: DoubleBattle, our_role: str, our_sheet_ids: list[str], their_sheet_ids: list[str], their_sets: dict[str, dict]
 ) -> TurnStart:

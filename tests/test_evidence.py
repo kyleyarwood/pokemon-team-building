@@ -1,9 +1,21 @@
-from vgc_meta.live.evidence import MonSpeedState, SpeedBounds, TurnStart, update_bounds
+from vgc_meta.live.evidence import MonSpeedState, MoveInfo, SpeedBounds, TurnStart, update_bounds
 from vgc_meta.live.species import match_species
 
 
 def prio(move_id):
-    return {"fakeout": 3, "protect": 4}.get(move_id, 0)
+    return MoveInfo(
+        {"fakeout": 3, "protect": 4}.get(move_id, 0),
+        move_id in ("tailwind", "protect", "thunderwave"),
+        "FLYING" if move_id in ("bravebird", "tailwind") else "NORMAL",
+        False,
+    )
+
+
+def switch_in(pos, details, hp_status):
+    species = details.split(",")[0].lower()
+    if pos.startswith("p1"):
+        return MonSpeedState("us", species, raw_speed={"garchomp": 169}.get(species))
+    return MonSpeedState("them", species)
 
 
 def start(**kw):
@@ -60,7 +72,7 @@ def test_trick_room_and_tailwind():
     assert b.as_evidence()["decidueye"] == {"min_speed": 67}
 
 
-def test_speed_change_mid_turn_stops_comparisons():
+def test_speed_change_only_affects_comparisons_after_it():
     b = SpeedBounds()
     update_bounds(b, start(), ev(
         "|move|p2a: Decidueye|Icy Wind|p1a: Lopunny",
@@ -68,7 +80,42 @@ def test_speed_change_mid_turn_stops_comparisons():
         "|move|p1a: Lopunny|Return|p2b: Azumarill",
         "|move|p2b: Azumarill|Play Rough|p1a: Lopunny",
     ), prio, "p1")
-    assert b.as_evidence() == {}
+    # Decidueye moved while Lopunny was still at full Speed; after the drop,
+    # Lopunny's Speed is unknown, so Lopunny vs Azumarill teaches nothing.
+    assert b.as_evidence() == {"decidueye": {"min_speed": 135}}
+
+
+def test_switch_in_replaces_the_pokemon_in_that_slot():
+    b = SpeedBounds()
+    update_bounds(b, start(), ev(
+        "|switch|p1a: Garchomp|Garchomp, L50, M|185/185",
+        "|move|p2b: Azumarill|Play Rough|p1b: Grimmsnarl",
+        "|move|p1a: Garchomp|Earthquake|p2b: Azumarill|[spread] p2a,p2b",
+    ), prio, "p1", switch_in)
+    assert b.as_evidence() == {"azumarill": {"min_speed": 168}}
+
+    # A Pokémon brought in mid-turn (e.g. by U-turn) doesn't move again, and
+    # pairs before the switch still count.
+    b = SpeedBounds()
+    update_bounds(b, start(), ev(
+        "|move|p2a: Decidueye|U-turn|p1a: Lopunny",
+        "|switch|p2a: Azumarill|Azumarill, L50, F|100/100|[from] U-turn",
+        "|move|p1a: Lopunny|Return|p2a: Azumarill",
+    ), prio, "p1", switch_in)
+    assert b.as_evidence() == {"decidueye": {"min_speed": 135}}
+
+
+def test_tailwind_set_mid_turn_applies_only_afterwards():
+    b = SpeedBounds()
+    update_bounds(b, start(), ev(
+        "|move|p2a: Decidueye|Leaf Storm|p1a: Lopunny",
+        "|move|p2b: Azumarill|Tailwind|p2b: Azumarill",
+        "|-sidestart|p2: them|move: Tailwind",
+        "|move|p1a: Lopunny|Return|p2a: Decidueye",
+    ), prio, "p1")
+    # Decidueye outsped Lopunny before Tailwind existed; Azumarill's Tailwind
+    # also came before Lopunny's move, with no Tailwind yet.
+    assert b.as_evidence() == {"decidueye": {"min_speed": 135}, "azumarill": {"min_speed": 135}}
 
 
 def test_quick_claw_or_prankster_skips():
@@ -80,12 +127,20 @@ def test_quick_claw_or_prankster_skips():
     ), prio, "p1")
     assert b.as_evidence() == {}
 
+    # Prankster only boosts status moves: an attack is still a clean comparison,
     b = SpeedBounds()
     update_bounds(b, start(mods={"p2a": {"ability": "prankster"}}), ev(
         "|move|p2a: Decidueye|Leaf Storm|p1a: Lopunny",
         "|move|p1a: Lopunny|Return|p2a: Decidueye",
     ), prio, "p1")
-    assert b.as_evidence() == {}
+    assert b.as_evidence() == {"decidueye": {"min_speed": 135}}
+    # ... but a Prankster status move is in a higher bracket than Return.
+    b = SpeedBounds()
+    update_bounds(b, start(mods={"p2a": {"ability": "prankster"}}), ev(
+        "|move|p2a: Decidueye|Tailwind|p2a: Decidueye",
+        "|move|p1a: Lopunny|Return|p2a: Decidueye",
+    ), prio, "p1")
+    assert "decidueye" not in b.as_evidence()
 
 
 def test_bounds_accumulate():

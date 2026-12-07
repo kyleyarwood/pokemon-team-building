@@ -16,18 +16,19 @@ from poke_env.player import Player
 
 from vgc_meta.advisor.advise import advise, format_advice
 from vgc_meta.advisor.engine import Engine
-from vgc_meta.live.evidence import SpeedBounds, TurnStart, update_bounds
+from vgc_meta.live.evidence import MoveInfo, SpeedBounds, TurnStart, update_bounds
 from vgc_meta.live.species import match_species, to_id
-from vgc_meta.live.state import build_position, turn_start
+from vgc_meta.live.state import build_position, switch_in_factory, turn_start
 
 ALLOWED_COMMANDS = ("/trn ", "/join ")
 
 
-def move_priority(move_id: str) -> int:
+def move_info(move_id: str) -> MoveInfo:
     try:
-        return Move(move_id, gen=9).priority
+        m = Move(move_id, gen=9)
+        return MoveInfo(m.priority, m.category.name == "STATUS", m.type.name, bool(m.heal) or bool(m.drain))
     except Exception:
-        return 0
+        return MoveInfo(0, False, "", False)
 
 
 @dataclass
@@ -153,7 +154,8 @@ class Watcher(Player):
         # Learn from the turn that just ended, then record how this one starts.
         prev = notes.starts.get(t - 1)
         if prev is not None:
-            update_bounds(notes.bounds, prev, notes.events.get(t - 1, []), move_priority, role)
+            make_state = switch_in_factory(battle, role, self._my_ids, their_ids, notes.their_sets)
+            update_bounds(notes.bounds, prev, notes.events.get(t - 1, []), move_info, role, make_state)
         notes.starts[t] = turn_start(battle, role, self._my_ids, their_ids, notes.their_sets)
         notes.last_advised = t
 

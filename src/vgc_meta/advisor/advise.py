@@ -1,5 +1,6 @@
 """Compute and format advice for one position, on an engine that may be reused."""
 
+import random
 import time
 from dataclasses import dataclass
 
@@ -38,13 +39,30 @@ def advise(engine: Engine, position: dict, samples: int = 4, playout_turns: int 
     )
 
 
+_rng = random.SystemRandom()  # unpredictable, so the draw can't be anticipated
+
+
+def sample_action(our_mix: dict[int, float], rng: random.Random = _rng) -> int:
+    """Draws one of our actions with the equilibrium probabilities."""
+    actions = list(our_mix)
+    return rng.choices(actions, weights=[our_mix[a] for a in actions])[0]
+
+
 def _describe(action: dict) -> str:
     return " / ".join(action["labels"]) or "(no action)"
 
 
-def format_advice(a: Advice, show_belief: bool = True) -> str:
+def format_advice(a: Advice, show_belief: bool = True, rng: random.Random = _rng) -> str:
     sol = a.solution
-    lines = [f"Position value: {sol.value:+.3f}  (-1 = lost, +1 = won)", "", "Recommended (play with these probabilities):"]
+    pick = sample_action(sol.our_mix, rng)
+    lines = [
+        f">>> PLAY: {_describe(a.ours[pick])}",
+        f"    (drawn at random from the mix below; this option has {sol.our_mix[pick]:.0%})",
+        "",
+        f"Position value: {sol.value:+.3f}  (-1 = lost, +1 = won)",
+        "",
+        "Recommended mix:",
+    ]
     for r, w in sorted(sol.our_mix.items(), key=lambda kv: -kv[1]):
         if w >= 0.005:
             lines.append(f"  {w:5.0%}  {_describe(a.ours[r])}")

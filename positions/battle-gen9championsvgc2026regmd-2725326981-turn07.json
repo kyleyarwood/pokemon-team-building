@@ -1,0 +1,162 @@
+{
+ "position": {
+  "format": "gen9championsvgc2026regmd",
+  "us": {
+   "team": "Charizard @ Charizardite Y\nAbility: Blaze\nLevel: 50\nEVs: 2 HP / 32 SpA / 32 Spe\nTimid Nature\n- Heat Wave\n- Solar Beam\n- Air Slash\n- Protect\n\nIncineroar @ Sitrus Berry\nAbility: Intimidate\nLevel: 50\nEVs: 32 HP / 2 Atk / 16 Def / 16 SpD\nCareful Nature\n- Fake Out\n- Parting Shot\n- Flare Blitz\n- Darkest Lariat\n\nWhimsicott @ Focus Sash\nAbility: Prankster\nLevel: 50\nEVs: 2 HP / 32 SpA / 32 Spe\nTimid Nature\n- Tailwind\n- Moonblast\n- Encore\n- Protect\n\nGarchomp @ Life Orb\nAbility: Rough Skin\nLevel: 50\nEVs: 2 HP / 32 Atk / 32 Spe\nJolly Nature\n- Earthquake\n- Dragon Claw\n- Rock Slide\n- Protect\n\nKingambit @ Black Glasses\nAbility: Defiant\nLevel: 50\nEVs: 32 HP / 32 Atk / 2 SpD\nAdamant Nature\n- Kowtow Cleave\n- Sucker Punch\n- Iron Head\n- Protect\n\nSinistcha @ Leftovers\nAbility: Hospitality\nLevel: 50\nEVs: 32 HP / 16 Def / 18 SpD\nBold Nature\n- Matcha Gotcha\n- Rage Powder\n- Strength Sap\n- Trick Room\n",
+   "brought": [
+    "charizard",
+    "incineroar",
+    "whimsicott",
+    "garchomp",
+    "kingambit",
+    "sinistcha"
+   ],
+   "active": [
+    "whimsicott",
+    "charizard"
+   ],
+   "pokemon": {
+    "charizard": {
+     "hp": 123,
+     "turns_active": 0,
+     "mega": true
+    },
+    "incineroar": {
+     "hp": 168,
+     "turns_active": 1
+    },
+    "whimsicott": {
+     "hp": 105,
+     "turns_active": 1,
+     "protected_last_turn": true
+    },
+    "garchomp": {
+     "hp": 29,
+     "turns_active": 1
+    },
+    "kingambit": {
+     "hp": 207,
+     "turns_active": 1
+    },
+    "sinistcha": {
+     "hp": 178,
+     "turns_active": 1
+    }
+   },
+   "conditions": {},
+   "mega_used": true
+  },
+  "them": {
+   "sets": "Pelipper||DampRock|Drizzle|Hurricane,WeatherBall,Tailwind,Protect|Calm||M|||50|]Archaludon||AssaultVest|Stamina|ElectroShot,FlashCannon,DracoMeteor,DragonPulse|Modest||M|||50|]Basculegion||ChoiceScarf|Adaptability|WaveCrash,LastRespects,AquaJet,FlipTurn|Adamant||M|||50|]Rillaboom||MiracleSeed|GrassySurge|FakeOut,GrassyGlide,WoodHammer,Uturn|Adamant||M|||50|]Farigiraf||SitrusBerry|ArmorTail|TrickRoom,Psychic,HyperVoice,Protect|Quiet||M|||50|]Gengar||Gengarite|CursedBody|ShadowBall,SludgeBomb,IcyWind,Protect|Timid||F|||50|",
+   "revealed": [
+    "archaludon",
+    "basculegion",
+    "pelipper",
+    "rillaboom"
+   ],
+   "active": [
+    "rillaboom",
+    "pelipper"
+   ],
+   "pokemon": {
+    "pelipper": {
+     "hp_fraction": 0.59,
+     "turns_active": 1
+    },
+    "archaludon": {
+     "hp_fraction": 0.61,
+     "turns_active": 1
+    },
+    "basculegion": {
+     "hp_fraction": 0,
+     "turns_active": 1
+    },
+    "rillaboom": {
+     "hp_fraction": 0.53,
+     "turns_active": 1
+    }
+   },
+   "conditions": {},
+   "mega_used": false,
+   "evidence": {}
+  },
+  "field": {
+   "pseudo": {},
+   "weather": "sunnyday",
+   "weather_turns": 4
+  }
+ },
+ "turn_start": {
+  "mons": {
+   "p2a": {
+    "side": "us",
+    "species_id": "whimsicott",
+    "boost": 0,
+    "paralyzed": false,
+    "item": "focussash",
+    "ability": "prankster",
+    "raw_speed": 184
+   },
+   "p2b": {
+    "side": "us",
+    "species_id": "charizard",
+    "boost": 0,
+    "paralyzed": false,
+    "item": "charizarditey",
+    "ability": "drought",
+    "raw_speed": 167
+   },
+   "p1a": {
+    "side": "them",
+    "species_id": "rillaboom",
+    "boost": 0,
+    "paralyzed": false,
+    "item": "miracleseed",
+    "ability": "grassysurge",
+    "raw_speed": null
+   },
+   "p1b": {
+    "side": "them",
+    "species_id": "pelipper",
+    "boost": 0,
+    "paralyzed": false,
+    "item": "damprock",
+    "ability": "drizzle",
+    "raw_speed": null
+   }
+  },
+  "tailwind": {
+   "us": false,
+   "them": false
+  },
+  "trick_room": false
+ },
+ "previous_turn_events": [
+  "|turn|6",
+  "|request|{\"active\":[{\"moves\":[{\"move\":\"Tailwind\",\"id\":\"tailwind\",\"pp\":16,\"maxpp\":16,\"target\":\"allySide\",\"disabled\":false},{\"move\":\"Moonblast\",\"id\":\"moonblast\",\"pp\":14,\"maxpp\":16,\"target\":\"normal\",\"disabled\":false},{\"move\":\"Encore\",\"id\":\"encore\",\"pp\":8,\"maxpp\":8,\"target\":\"normal\",\"disabled\":false},{\"move\":\"Protect\",\"id\":\"protect\",\"pp\":8,\"maxpp\":8,\"target\":\"self\",\"disabled\":false}]},{\"moves\":[{\"move\":\"Earthquake\",\"id\":\"earthquake\",\"pp\":12,\"maxpp\":12,\"target\":\"allAdjacent\",\"disabled\":false},{\"move\":\"Dragon Claw\",\"id\":\"dragonclaw\",\"pp\":15,\"maxpp\":16,\"target\":\"normal\",\"disabled\":false},{\"move\":\"Rock Slide\",\"id\":\"rockslide\",\"pp\":12,\"maxpp\":12,\"target\":\"allAdjacentFoes\",\"disabled\":false},{\"move\":\"Protect\",\"id\":\"protect\",\"pp\":8,\"maxpp\":8,\"target\":\"self\",\"disabled\":false}]}],\"side\":{\"name\":\"MrBoBurnham\",\"id\":\"p2\",\"pokemon\":[{\"ident\":\"p2: Whimsicott\",\"details\":\"Whimsicott, L50, F\",\"condition\":\"97/137\",\"active\":true,\"stats\":{\"atk\":78,\"def\":105,\"spa\":129,\"spd\":95,\"spe\":184},\"moves\":[\"tailwind\",\"moonblast\",\"encore\",\"protect\"],\"baseAbility\":\"prankster\",\"item\":\"focussash\",\"pokeball\":\"pokeball\",\"ability\":\"prankster\",\"commanding\":false,\"reviving\":false},{\"ident\":\"p2: Garchomp\",\"details\":\"Garchomp, L50, M\",\"condition\":\"29/185\",\"active\":true,\"stats\":{\"atk\":182,\"def\":115,\"spa\":90,\"spd\":105,\"spe\":169},\"moves\":[\"earthquake\",\"dragonclaw\",\"rockslide\",\"protect\"],\"baseAbility\":\"roughskin\",\"item\":\"lifeorb\",\"pokeball\":\"pokeball\",\"ability\":\"roughskin\",\"commanding\":false,\"reviving\":false},{\"ident\":\"p2: Charizard\",\"details\":\"Charizard-Mega-Y, L50, M\",\"condition\":\"155/155\",\"active\":false,\"stats\":{\"atk\":111,\"def\":98,\"spa\":211,\"spd\":135,\"spe\":167},\"moves\":[\"heatwave\",\"solarbeam\",\"airslash\",\"protect\"],\"baseAbility\":\"drought\",\"item\":\"charizarditey\",\"pokeball\":\"pokeball\",\"ability\":\"drought\",\"commanding\":false,\"reviving\":false},{\"ident\":\"p2: Incineroar\",\"details\":\"Incineroar, L50, F\",\"condition\":\"168/202\",\"active\":false,\"stats\":{\"atk\":137,\"def\":126,\"spa\":90,\"spd\":138,\"spe\":80},\"moves\":[\"fakeout\",\"partingshot\",\"flareblitz\",\"darkestlariat\"],\"baseAbility\":\"intimidate\",\"item\":\"sitrusberry\",\"pokeball\":\"pokeball\",\"ability\":\"intimidate\",\"commanding\":false,\"reviving\":false}]},\"rqid\":19}",
+  "|",
+  "|t:|1796616031",
+  "|switch|p2b: Charizard|Charizard-Mega-Y, L50, M|155/155",
+  "|-weather|SunnyDay|[from] ability: Drought|[of] p2b: Charizard",
+  "|move|p2a: Whimsicott|Protect|p2a: Whimsicott",
+  "|-singleturn|p2a: Whimsicott|Protect",
+  "|move|p1a: Rillaboom|Fake Out|p2b: Charizard",
+  "|-damage|p2b: Charizard|123/155",
+  "|move|p1b: Pelipper|Hurricane|p2a: Whimsicott",
+  "|-activate|p2a: Whimsicott|move: Protect",
+  "|",
+  "|-weather|SunnyDay|[upkeep]",
+  "|-heal|p2a: Whimsicott|105/137|[from] Grassy Terrain",
+  "|-heal|p1a: Rillaboom|53/100|[from] Grassy Terrain",
+  "|-fieldend|move: Grassy Terrain",
+  "|upkeep"
+ ],
+ "active": [
+  "whimsicott",
+  "charizardmegay"
+ ],
+ "opponent_active": [
+  "rillaboom",
+  "pelipper"
+ ]
+}

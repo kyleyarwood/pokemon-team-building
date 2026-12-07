@@ -25,7 +25,7 @@ Given a battle position, the turn advisor recommends what both of your active Po
 - **Simulation:** `engine/` (TypeScript) rebuilds the position inside Showdown's simulator and simulates each pair of joint actions, yours against the opponent's, over several random seeds. Simulations run on a pool of worker threads, one per CPU core by default (`ENGINE_THREADS`).
 - **Playouts:** `--playout-turns N` plays N more turns after the decided one with a rule-of-thumb policy (best estimated damage, no voluntary switches) before scoring. This lets setup moves, speed control and chip damage show their value.
 - **Solving:** `vgc_meta.advisor.turn` solves the turn as a simultaneous-move game using the double oracle method. It only fills in the parts of the payoff matrix it needs.
-- **Output:** a mixed strategy for you, the opponent's likely play, and how each of your options scores against that play.
+- **Output:** a `>>> PLAY:` line with one action drawn at random using the mix's probabilities, so your choices can't be predicted. It's followed by the full mix, the opponent's likely play, and how each of your options scores against that play.
 - **Opponent spreads:** with Open Team Sheets you know the opponent's moves, items and abilities, but not their stat points or natures. Give their team sheet as `them.sets` (example: `examples/position_teamsheet.json`). `engine/belief.ts` then generates common spread archetypes for each Pokémon and drops those that contradict the evidence, such as Speed bounds from move order. It samples complete opposing teams ("worlds") from what's left, including guesses at which unseen Pokémon they brought. Each simulation runs in one sampled world.
 - **Position format:** see `engine/position.ts`.
 
@@ -44,7 +44,7 @@ echo '{"username": "YOUR_NAME", "password": "YOUR_PASSWORD"}' > .showdown_creden
 - **Your team file:** `my_team.txt` is the Showdown export of the team you're playing. The advisor needs its exact stat points and natures.
 - **Opponent's team sheet:** both players must accept Open Team Sheets at the start of the game, so the advisor knows the opponent's moves and items. Without it, the watcher says so and gives no advice for that game.
 - **Never plays for you:** every outgoing message is blocked except logging in and joining a battle room. It never chooses moves or team preview, never accepts team sheets and never types in chat.
-- **Speed inference:** the watcher infers bounds on the opponent's Speed from move order, using only clean comparisons. That means same-priority moves, no Quick Claw, Prankster, weather-speed abilities and the like, and no Speed changes earlier in the turn.
+- **Speed inference:** the watcher infers bounds on the opponent's Speed from move order. Each comparison uses the state at the moment the earlier Pokémon moved, so switches, Speed changes, Tailwind and Trick Room partway through a turn are handled. Prankster, Triage and Gale Wings priority are accounted for. Turns with order changers it doesn't model, such as Quick Claw or After You, are skipped.
 - **Options:**
   - `--playout-turns`: lookahead depth (default 2).
   - `--samples`: simulations per cell (default 4).
