@@ -53,6 +53,10 @@ class Engine:
         request = {"cmd": "eval", "cells": [list(c) for c in cells], "samples": samples, "playout_turns": playout_turns}
         return self._call(request)["values"]
 
+    def parse_team(self, text: str) -> list[dict]:
+        """Showdown export or packed team text -> set dicts."""
+        return self._call({"cmd": "parse_team", "text": text})["sets"]
+
     def close(self) -> None:
         if self._proc.poll() is None:
             self._proc.stdin.close()  # type: ignore[union-attr]

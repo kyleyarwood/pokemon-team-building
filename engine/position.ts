@@ -32,8 +32,10 @@ export interface PokemonState {
 }
 
 export interface SideState {
-	/** The 4 Pokémon brought to this game: Showdown set objects, or export/packed text. */
+	/** Your team: Showdown set objects, or export/packed text. */
 	team: any[] | string;
+	/** If the team has more than the 4 brought, the species brought (base forms). */
+	brought?: string[];
 	/** Species in each active slot, left then right; null for an empty slot. */
 	active: (string | null)[];
 	/** State per Pokémon, keyed by species as written in its set. */
@@ -83,17 +85,24 @@ export function parseTeam(team: any[] | string): any[] {
 	return sets;
 }
 
-function orderTeam(side: {team: any[]; active: (string | null)[]}) {
-	const actives = side.active.filter((s): s is string => !!s).map(toID);
+/**
+ * Orders a team so that team preview ("team 1234") puts each active Pokémon in
+ * its own slot. An empty slot (fainted, nothing left to replace it) is filled
+ * with a Pokémon known to have fainted, which applySide then marks fainted.
+ */
+function orderTeam(team: any[], active: (string | null)[], states: Record<string, PokemonState> = {}) {
 	const key = (set: any) => toID(set.species || set.name);
-	const missing = actives.filter(a => !side.team.some(s => key(s) === a));
+	const actives = active.map(a => (a ? toID(a) : null));
+	const missing = actives.filter(a => a && !team.some(s => key(s) === a));
 	if (missing.length) throw new Error(`active Pokémon not in team: ${missing.join(', ')}`);
-	// Actives lead, in slot order, so that team preview puts them on the field.
-	const ordered = [
-		...actives.map(a => side.team.find(s => key(s) === a)),
-		...side.team.filter(s => !actives.includes(key(s))),
-	];
-	return ordered.map(s => ({...s, level: s.level ?? 50}));
+	const fainted = new Set(Object.entries(states)
+		.filter(([, st]) => st.hp === 0 || st.hp_fraction === 0)
+		.map(([k]) => toID(k)));
+	const rest = team.filter(s => !actives.includes(key(s)));
+	// Prefer known-fainted Pokémon as filler for empty slots, so no healthy one is lost.
+	rest.sort((a, b) => Number(fainted.has(key(b))) - Number(fainted.has(key(a))));
+	const leads = actives.map(a => (a ? team.find(s => key(s) === a) : rest.shift()));
+	return [...leads, ...rest].filter(Boolean).map(s => ({...s, level: s.level ?? 50}));
 }
 
 function applySide(battle: any, side: any, state: SideState | Position['them']) {
@@ -173,7 +182,13 @@ export function buildWorlds(pos: Position, nWorlds = 4): {
 } {
 	const snapshots: string[] = [];
 	const weights: number[] = [];
-	const usTeam = orderTeam({team: parseTeam(pos.us.team), active: pos.us.active});
+	let usSets = parseTeam(pos.us.team);
+	if (pos.us.brought) {
+		const brought = new Set(pos.us.brought.map(toID));
+		usSets = usSets.filter(s => brought.has(toID(s.species)));
+		if (usSets.length !== brought.size) throw new Error(`brought Pokémon missing from your team: ${pos.us.brought.join(', ')}`);
+	}
+	const usTeam = orderTeam(usSets, pos.us.active, pos.us.pokemon);
 	let worlds = pos.them.worlds;
 	let belief: SampledWorlds['summary'] | undefined;
 	if (!worlds) {
@@ -184,7 +199,7 @@ export function buildWorlds(pos: Position, nWorlds = 4): {
 		belief = sampled.summary;
 	}
 	for (const world of worlds) {
-		const themTeam = orderTeam({team: parseTeam(world.team), active: pos.them.active});
+		const themTeam = orderTeam(parseTeam(world.team), pos.them.active, pos.them.pokemon);
 		const battle = new Sim.Battle({formatid: pos.format, seed: '1,2,3,4'});
 		battle.setPlayer('p1', {name: 'us', team: usTeam});
 		battle.setPlayer('p2', {name: 'them', team: themTeam});

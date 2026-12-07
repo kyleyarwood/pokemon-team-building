@@ -226,3 +226,6 @@ __marimo__/
 showdown/
 # Simulation outputs
 results/
+
+# Showdown login for live mode
+.showdown_credentials.json

@@ -5,6 +5,8 @@
  *     -> {"ours": [JointAction], "theirs": [JointAction], "worlds": n, "threads": t, "belief": {...}}
  *   {"cmd": "eval", "cells": [[ourIdx, theirIdx], ...], "samples": k, "playout_turns": d}
  *     -> {"values": [number, ...]}
+ *   {"cmd": "parse_team", "text": "<export or packed team>"}
+ *     -> {"sets": [set, ...]}
  *
  * Each value is the mean of k seeded simulations, each in one of the worlds
  * (guesses at the opponent's hidden builds; k worlds are sampled when the
@@ -17,7 +19,7 @@
 import os from 'node:os';
 import readline from 'node:readline';
 import {Worker} from 'node:worker_threads';
-import {buildWorlds, type Position} from './position.ts';
+import {buildWorlds, parseTeam, type Position} from './position.ts';
 import {enumerateActions} from './actions.ts';
 
 const THREADS = Number(process.env.ENGINE_THREADS) || os.availableParallelism();
@@ -50,6 +52,9 @@ async function handle(req: any): Promise<unknown> {
 		await Promise.all(workers.map(w => send(w, {cmd: 'setup', snapshots, weights, ours, theirs})));
 		return {ours, theirs, worlds: snapshots.length, threads: THREADS, belief: belief ?? null};
 	}
+	case 'parse_team':
+		// Export or packed team text -> set objects.
+		return {sets: parseTeam(req.text)};
 	case 'eval': {
 		const cells: [number, number][] = req.cells;
 		// Several small chunks per worker so fast and slow cores finish together.

@@ -31,6 +31,28 @@ Given a battle position, the turn advisor recommends what both of your active Po
 
 Current limits: the playout policy is simple, the position-scoring function is a simple hand-written heuristic, volatile effects such as Taunt and Substitute aren't carried into positions yet, and spread inference uses Speed only (not damage taken yet).
 
+## Live mode (Showdown)
+
+Prints advice in your terminal each turn while you play on Showdown in your browser:
+
+```sh
+echo '{"username": "YOUR_NAME", "password": "YOUR_PASSWORD"}' > .showdown_credentials.json   # git-ignored
+.venv/bin/python -m vgc_meta.live --team my_team.txt
+```
+
+- **Second connection:** the watcher logs into your account as a second connection, the way a second browser tab does. It joins your battles as they start, including any already in progress.
+- **Your team file:** `my_team.txt` is the Showdown export of the team you're playing. The advisor needs its exact stat points and natures.
+- **Opponent's team sheet:** both players must accept Open Team Sheets at the start of the game, so the advisor knows the opponent's moves and items. Without it, the watcher says so and gives no advice for that game.
+- **Never plays for you:** every outgoing message is blocked except logging in and joining a battle room. It never chooses moves or team preview, never accepts team sheets and never types in chat.
+- **Speed inference:** the watcher infers bounds on the opponent's Speed from move order, using only clean comparisons. That means same-priority moves, no Quick Claw, Prankster, weather-speed abilities and the like, and no Speed changes earlier in the turn.
+- **Options:**
+  - `--playout-turns`: lookahead depth (default 2).
+  - `--samples`: simulations per cell (default 4).
+  - `--save-positions DIR`: save each turn's position as JSON for debugging.
+  - `--local`: use a local server.
+
+`tests/integration/live_mirror.py` checks live mode end to end against a local server.
+
 ## Setup
 
 Requires Python ≥ 3.12 and Node ≥ 22.18.
