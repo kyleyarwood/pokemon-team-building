@@ -1,0 +1,6 @@
+{
+  "name": "vgc-engine",
+  "private": true,
+  "type": "module",
+  "description": "Turn simulation for the VGC advisor, on top of the local Showdown checkout"
+}

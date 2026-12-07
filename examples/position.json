@@ -1,0 +1,223 @@
+{
+ "format": "gen9championsvgc2026regmd",
+ "us": {
+  "team": [
+   {
+    "name": "Lopunny",
+    "species": "Lopunny",
+    "item": "Sitrus Berry",
+    "ability": "Limber",
+    "moves": [
+     "Thunder Wave",
+     "Encore",
+     "Fake Out",
+     "U-turn"
+    ],
+    "nature": "Serious",
+    "evs": {
+     "hp": 11,
+     "atk": 11,
+     "def": 11,
+     "spa": 11,
+     "spd": 11,
+     "spe": 11
+    },
+    "gender": "F",
+    "level": 50
+   },
+   {
+    "name": "Grimmsnarl",
+    "species": "Grimmsnarl",
+    "item": "Light Clay",
+    "ability": "Prankster",
+    "moves": [
+     "Reflect",
+     "Parting Shot",
+     "Spirit Break",
+     "Light Screen"
+    ],
+    "nature": "Serious",
+    "evs": {
+     "hp": 11,
+     "atk": 11,
+     "def": 11,
+     "spa": 11,
+     "spd": 11,
+     "spe": 11
+    },
+    "gender": "M",
+    "level": 50
+   },
+   {
+    "name": "Ariados",
+    "species": "Ariados",
+    "item": "Rocky Helmet",
+    "ability": "Insomnia",
+    "moves": [
+     "Rage Powder",
+     "Megahorn",
+     "Protect",
+     "Sticky Web"
+    ],
+    "nature": "Serious",
+    "evs": {
+     "hp": 11,
+     "atk": 11,
+     "def": 11,
+     "spa": 11,
+     "spd": 11,
+     "spe": 11
+    },
+    "gender": "M",
+    "level": 50
+   },
+   {
+    "name": "Skeledirge",
+    "species": "Skeledirge",
+    "item": "Leftovers",
+    "ability": "Unaware",
+    "moves": [
+     "Protect",
+     "Torch Song",
+     "Shadow Ball",
+     "Slack Off"
+    ],
+    "nature": "Serious",
+    "evs": {
+     "hp": 11,
+     "atk": 0,
+     "def": 11,
+     "spa": 11,
+     "spd": 11,
+     "spe": 11
+    },
+    "gender": "F",
+    "level": 50
+   }
+  ],
+  "active": [
+   "Lopunny",
+   "Grimmsnarl"
+  ],
+  "pokemon": {
+   "Lopunny": {
+    "hp_fraction": 0.6,
+    "turns_active": 0
+   }
+  }
+ },
+ "them": {
+  "worlds": [
+   {
+    "team": [
+     {
+      "name": "Decidueye",
+      "species": "Decidueye",
+      "item": "Life Orb",
+      "ability": "Overgrow",
+      "moves": [
+       "Protect",
+       "Tailwind",
+       "Leaf Storm",
+       "Spirit Shackle"
+      ],
+      "nature": "Serious",
+      "evs": {
+       "hp": 11,
+       "atk": 11,
+       "def": 11,
+       "spa": 11,
+       "spd": 11,
+       "spe": 11
+      },
+      "gender": "M",
+      "level": 50
+     },
+     {
+      "name": "Azumarill",
+      "species": "Azumarill",
+      "item": "Sitrus Berry",
+      "ability": "Huge Power",
+      "moves": [
+       "Belly Drum",
+       "Aqua Jet",
+       "Liquidation",
+       "Play Rough"
+      ],
+      "nature": "Serious",
+      "evs": {
+       "hp": 10,
+       "atk": 11,
+       "def": 11,
+       "spa": 11,
+       "spd": 11,
+       "spe": 11
+      },
+      "gender": "F",
+      "level": 50
+     },
+     {
+      "name": "Jolteon",
+      "species": "Jolteon",
+      "item": "Leftovers",
+      "ability": "Volt Absorb",
+      "moves": [
+       "Thunderbolt",
+       "Alluring Voice",
+       "Calm Mind",
+       "Protect"
+      ],
+      "nature": "Serious",
+      "evs": {
+       "hp": 11,
+       "atk": 0,
+       "def": 11,
+       "spa": 11,
+       "spd": 11,
+       "spe": 11
+      },
+      "gender": "F",
+      "level": 50
+     },
+     {
+      "name": "Thievul",
+      "species": "Thievul",
+      "item": "",
+      "ability": "Stakeout",
+      "moves": [
+       "Taunt",
+       "Snarl",
+       "Parting Shot",
+       "Dark Pulse"
+      ],
+      "nature": "Serious",
+      "evs": {
+       "hp": 11,
+       "atk": 0,
+       "def": 11,
+       "spa": 11,
+       "spd": 11,
+       "spe": 11
+      },
+      "gender": "M",
+      "level": 50
+     }
+    ]
+   }
+  ],
+  "active": [
+   "Decidueye",
+   "Azumarill"
+  ],
+  "pokemon": {
+   "Azumarill": {
+    "hp_fraction": 0.3,
+    "status": "par"
+   }
+  },
+  "conditions": {
+   "tailwind": 2
+  }
+ },
+ "field": {}
+}
