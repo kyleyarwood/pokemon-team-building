@@ -18,15 +18,17 @@ No single team beats every other team, so the goal is a **Nash equilibrium**: a 
 Given a battle position, the turn advisor recommends what both of your active Pokémon should do:
 
 ```sh
-.venv/bin/python -m vgc_meta.advisor.cli examples/position.json
+.venv/bin/python -m vgc_meta.advisor.cli examples/position.json                    # one turn ahead, ~3s
+.venv/bin/python -m vgc_meta.advisor.cli examples/position.json --playout-turns 3  # looks further ahead, ~15-20s
 ```
 
-- **Simulation:** `engine/` (TypeScript) rebuilds the position inside Showdown's simulator and simulates each pair of joint actions, yours against the opponent's, over several random seeds.
+- **Simulation:** `engine/` (TypeScript) rebuilds the position inside Showdown's simulator and simulates each pair of joint actions, yours against the opponent's, over several random seeds. Simulations run on a pool of worker threads, one per CPU core by default (`ENGINE_THREADS`).
+- **Playouts:** `--playout-turns N` plays N more turns after the decided one with a rule-of-thumb policy (best estimated damage, no voluntary switches) before scoring. This lets setup moves, speed control and chip damage show their value.
 - **Solving:** `vgc_meta.advisor.turn` solves the turn as a simultaneous-move game using the double oracle method. It only fills in the parts of the payoff matrix it needs.
 - **Output:** a mixed strategy for you, the opponent's likely play, and how each of your options scores against that play.
 - **Position format:** see `engine/position.ts`. The opponent's unknown stat spreads are given as weighted guesses ("worlds").
 
-Current limits: it looks one turn ahead, the position-scoring function is a simple hand-written heuristic, volatile effects such as Taunt and Substitute aren't carried into positions yet, and the opponent's spreads have to be supplied by hand.
+Current limits: the playout policy is simple, the position-scoring function is a simple hand-written heuristic, volatile effects such as Taunt and Substitute aren't carried into positions yet, and the opponent's spreads have to be supplied by hand.
 
 ## Setup
 

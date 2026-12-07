@@ -3,6 +3,7 @@
  * of simulating one (our action, their action) pair.
  */
 import {Sim, PRNG} from './position.ts';
+import {playout} from './policy.ts';
 
 export interface JointAction {
 	/** Showdown choice string, e.g. "move 1 2 mega, switch 3". */
@@ -118,11 +119,16 @@ export function evaluate(battle: any): number {
 	return Math.max(-0.99, Math.min(0.99, v));
 }
 
-/** Simulates one turn with the given choices and seed; returns the value afterwards. */
-export function simulateCell(snapshot: string, ours: string, theirs: string, seed: number): number {
+/**
+ * Simulates the decided turn with the given choices and seed, then plays out
+ * `playoutTurns` more turns with the rule-of-thumb policy, and returns the
+ * value of where the battle ends up.
+ */
+export function simulateCell(snapshot: string, ours: string, theirs: string, seed: number, playoutTurns = 0): number {
 	const battle = Sim.Battle.fromJSON(snapshot);
 	battle.prng = new PRNG(`${seed},${seed * 7 + 1},${seed * 13 + 2},${seed * 31 + 3}`);
 	if (!battle.choose('p1', ours)) throw new Error(`our choice rejected: ${ours}: ${battle.p1.choice.error}`);
 	if (!battle.choose('p2', theirs)) throw new Error(`their choice rejected: ${theirs}: ${battle.p2.choice.error}`);
+	if (playoutTurns > 0) playout(battle, playoutTurns);
 	return evaluate(battle);
 }

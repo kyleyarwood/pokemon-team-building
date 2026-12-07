@@ -46,10 +46,11 @@ class Engine:
     def setup(self, position: dict) -> dict:
         return self._call({"cmd": "setup", "position": position})
 
-    def eval(self, cells: list[tuple[int, int]], samples: int) -> list[float]:
+    def eval(self, cells: list[tuple[int, int]], samples: int, playout_turns: int = 0) -> list[float]:
         if not cells:
             return []
-        return self._call({"cmd": "eval", "cells": [list(c) for c in cells], "samples": samples})["values"]
+        request = {"cmd": "eval", "cells": [list(c) for c in cells], "samples": samples, "playout_turns": playout_turns}
+        return self._call(request)["values"]
 
     def close(self) -> None:
         if self._proc.poll() is None:

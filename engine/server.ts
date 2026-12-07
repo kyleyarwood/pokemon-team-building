@@ -1,58 +1,92 @@
 /**
- * Line-delimited JSON over stdin/stdout, one request per line:
+ * Line-delimited JSON over stdin/stdout, one request per line, answered in order:
  *
  *   {"cmd": "setup", "position": {...}}
- *     -> {"ours": [JointAction], "theirs": [JointAction], "worlds": n}
- *   {"cmd": "eval", "cells": [[ourIdx, theirIdx], ...], "samples": k}
- *     -> {"values": [number, ...]}   (mean over worlds by weight, k seeds each)
+ *     -> {"ours": [JointAction], "theirs": [JointAction], "worlds": n, "threads": t}
+ *   {"cmd": "eval", "cells": [[ourIdx, theirIdx], ...], "samples": k, "playout_turns": d}
+ *     -> {"values": [number, ...]}
  *
- * The same seeds are reused for every cell (common random numbers), so
- * differences between cells reflect the choices, not luck.
+ * Each value is the mean, weighted over worlds, of k seeded simulations: the
+ * decided turn, then d more turns played by the rule-of-thumb policy. The same
+ * seeds are used for every cell (common random numbers), so differences
+ * between cells reflect the choices, not luck. Cells are spread over a pool of
+ * worker threads (ENGINE_THREADS, default: one per CPU core).
  */
+import os from 'node:os';
 import readline from 'node:readline';
+import {Worker} from 'node:worker_threads';
 import {buildWorlds, type Position} from './position.ts';
-import {enumerateActions, simulateCell, type JointAction} from './actions.ts';
+import {enumerateActions} from './actions.ts';
 
-let snapshots: string[] = [];
-let weights: number[] = [];
-let ours: JointAction[] = [];
-let theirs: JointAction[] = [];
+const THREADS = Number(process.env.ENGINE_THREADS) || os.availableParallelism();
+const workers = Array.from({length: THREADS}, () => new Worker(new URL('./worker.ts', import.meta.url)));
+let nextId = 0;
+const pending = new Map<number, {resolve: (v: any) => void; reject: (e: Error) => void}>();
+for (const w of workers) {
+	w.on('message', (msg: any) => {
+		const p = pending.get(msg.id)!;
+		pending.delete(msg.id);
+		if (msg.error) p.reject(new Error(msg.error));
+		else p.resolve(msg);
+	});
+}
 
-function handle(req: any): unknown {
+function send(w: Worker, msg: object): Promise<any> {
+	const id = nextId++;
+	return new Promise((resolve, reject) => {
+		pending.set(id, {resolve, reject});
+		w.postMessage({...msg, id});
+	});
+}
+
+async function handle(req: any): Promise<unknown> {
 	switch (req.cmd) {
 	case 'setup': {
-		const pos = req.position as Position;
-		({snapshots, weights} = buildWorlds(pos));
-		ours = enumerateActions(snapshots[0], 'p1');
-		theirs = enumerateActions(snapshots[0], 'p2');
-		return {ours, theirs, worlds: snapshots.length};
+		const {snapshots, weights} = buildWorlds(req.position as Position);
+		const ours = enumerateActions(snapshots[0], 'p1');
+		const theirs = enumerateActions(snapshots[0], 'p2');
+		await Promise.all(workers.map(w => send(w, {cmd: 'setup', snapshots, weights, ours, theirs})));
+		return {ours, theirs, worlds: snapshots.length, threads: THREADS};
 	}
 	case 'eval': {
-		const samples: number = req.samples ?? 4;
-		const values = (req.cells as [number, number][]).map(([r, c]) => {
-			let total = 0;
-			for (const [w, snap] of snapshots.entries()) {
-				let sum = 0;
-				for (let s = 1; s <= samples; s++) sum += simulateCell(snap, ours[r].choice, theirs[c].choice, s);
-				total += weights[w] * sum / samples;
+		const cells: [number, number][] = req.cells;
+		// Several small chunks per worker so fast and slow cores finish together.
+		const chunkSize = Math.max(1, Math.ceil(cells.length / (THREADS * 4)));
+		const chunks: [number, number][][] = [];
+		for (let i = 0; i < cells.length; i += chunkSize) chunks.push(cells.slice(i, i + chunkSize));
+		const results: number[][] = new Array(chunks.length);
+		let next = 0;
+		await Promise.all(workers.map(async w => {
+			while (next < chunks.length) {
+				const i = next++;
+				const reply = await send(w, {
+					cmd: 'eval', cells: chunks[i], samples: req.samples ?? 4, playoutTurns: req.playout_turns ?? 0,
+				});
+				results[i] = reply.values;
 			}
-			return total;
-		});
-		return {values};
+		}));
+		return {values: results.flat()};
 	}
 	default:
 		throw new Error(`unknown cmd ${req.cmd}`);
 	}
 }
 
+// Requests are handled strictly one at a time, in arrival order.
+let queue: Promise<void> = Promise.resolve();
 const rl = readline.createInterface({input: process.stdin});
 rl.on('line', line => {
 	if (!line.trim()) return;
-	let out: unknown;
-	try {
-		out = handle(JSON.parse(line));
-	} catch (e: any) {
-		out = {error: String(e?.stack ?? e)};
-	}
-	process.stdout.write(JSON.stringify(out) + '\n');
+	queue = queue.then(async () => {
+		let out: unknown;
+		try {
+			out = await handle(JSON.parse(line));
+		} catch (e: any) {
+			out = {error: String(e?.stack ?? e)};
+		}
+		process.stdout.write(JSON.stringify(out) + '\n');
+	});
+});
+rl.on('close', () => {
+	void queue.then(() => Promise.all(workers.map(w => w.terminate())));
 });
