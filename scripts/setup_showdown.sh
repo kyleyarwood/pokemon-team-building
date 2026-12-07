@@ -2,6 +2,7 @@
 # Clone and build a local Pokémon Showdown server into ./showdown.
 # Requires Node >= 22.18 (Showdown's own requirement).
 set -euo pipefail
+source "$(dirname "$0")/node_env.sh"
 cd "$(dirname "$0")/.."
 
 if [ ! -d showdown ]; then
